@@ -13,7 +13,7 @@ import pandas as pd
 import numpy as np
 import sklearn
 
-df = pd.read_csv('/content/sample_data/spam.csv', encoding='latin-1')
+df = pd.read_csv(raw_path + '.../spam.csv', encoding='latin-1')
 df
 
 df.describe()
