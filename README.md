@@ -34,11 +34,9 @@ nlp-sms-spam-detection/
 ├── nlp_sms_spam_or_not_spam.py   # Python implementation of the workflow
 ├── nlp_sms_spam_or_not_spam.ipynb # Notebook for exploration and analysis
 ├── spam.csv                       # Raw SMS dataset
-├── cleaned_sms.xlsx               # Cleaned SMS dataset
+├── cleaned_data.xlsx              # Cleaned SMS dataset
 └── README.md                      # Project documentation
 ```
-
-> Update the filenames in this tree if your files use different names. The current Python script writes the cleaned data to `cleaned_data.csv`; it does not currently export an Excel `.xlsx` file.
 
 ## Technologies and Libraries
 
@@ -183,7 +181,7 @@ Possible extensions to this project include:
 
 ## Author
 
-**<Your Name>**
+**<Ryana Quadir>**
 
 - GitHub: [<your-github-username>](https://github.com/<your-github-username>)
 
