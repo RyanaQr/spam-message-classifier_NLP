@@ -181,7 +181,7 @@ Possible extensions to this project include:
 
 ## Author
 
-**<Ryana Quadir>**
+**<[Ryana Quadir](https://github.com/RyanaQr)>**
 
 - GitHub: [<your-github-username>](https://github.com/<your-github-username>)
 
