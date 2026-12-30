@@ -1,4 +1,11 @@
-# NLP-Based SMS Spam Detection
+# 📩 NLP-Based SMS Spam Detection
+An NLP-based machine learning project that classifies SMS messages into Spam and Not Spam categories using text preprocessing, TF-IDF, and XGBoost classification.
+
+![Python](https://img.shields.io/badge/Python-3.12-blue?logo=python)
+![NLP](https://img.shields.io/badge/Domain-NLP-green)
+![Machine Learning](https://img.shields.io/badge/Focus-Machine%20Learning-orange)
+![XGBoost](https://img.shields.io/badge/Model-XGBoost-red)
+![Jupyter](https://img.shields.io/badge/Notebook-Jupyter-F37626?logo=jupyter)
 
 A Natural Language Processing (NLP) and machine learning project that classifies SMS messages into two categories: **spam** and **not_spam**. The workflow covers text preprocessing, feature extraction using Bag of Words and TF-IDF, model training with XGBoost, and evaluation using classification metrics and a confusion matrix.
 
