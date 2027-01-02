@@ -13,7 +13,7 @@ import pandas as pd
 import numpy as np
 import sklearn
 
-df = pd.read_csv(raw_path + '.../spam.csv', encoding='latin-1')
+df = pd.read_csv('/content/sample_data/spam.csv', encoding='latin-1')
 df
 
 df.describe()
@@ -184,7 +184,7 @@ y_loaded = np.load('y_encoded.npy')
 print("Loaded array shape:", y_loaded.shape)
 print("Loaded array content:", y_loaded)
 
-"""## Modeling with XGBoost"""
+"""### Modeling with XGBoost"""
 
 import numpy as np
 import scipy.sparse as sp
@@ -205,7 +205,7 @@ from sklearn.model_selection import train_test_split
 X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
 print(X_train.shape, X_test.shape, y_train.shape, y_test.shape)
 
-# Modeling
+# Modeling with XGBoost
 
 !pip install xgboost
 from xgboost import XGBClassifier
@@ -213,10 +213,10 @@ from xgboost import XGBClassifier
 # Initialize the model with parameters to equalize class imbalance, guarantee reproducible results, and suppress
 # logging warnings
 
-model = XGBClassifier(scale_pos_weight=2, random_state=42, use_label_encoder=False, eval_metric='logloss')
-model.fit(X_train, y_train)
+xgb_model = XGBClassifier(scale_pos_weight=2, random_state=42, use_label_encoder=False, eval_metric='logloss')
+xgb_model.fit(X_train, y_train)
 
-y_pred = model.predict(X_test)
+y_pred = xgb_model.predict(X_test)
 
 print("First 10 predictions:" , y_pred[:10])
 
@@ -225,7 +225,7 @@ print("First 10 predictions:" , y_pred[:10])
 import joblib
 import numpy as np
 
-joblib.dump(model, 'xgboost_spam_model.pkl')
+joblib.dump(xgb_model, 'xgboost_spam_model.pkl')
 
 np.save('y_test.npy', y_test)
 np.save('y_pred.npy', y_pred)
@@ -280,7 +280,7 @@ plt.xlabel('Predicted Label')
 plt.ylabel('True Label')
 plt.show()
 
-"""### Calculating Test Log Loss
+"""Calculating **Test Log Loss**
 
 To calculate the log loss, we must obtain the predicted probabilities for each class using `predict_proba()` instead of hard labels.
 """
@@ -289,7 +289,7 @@ from sklearn.metrics import log_loss
 
 # Get predicted probabilities for the test set
 # predict_proba returns [prob_class_0, prob_class_1]
-y_pred_proba = model.predict_proba(X_test)
+y_pred_proba = xgb_model.predict_proba(X_test)
 
 # Calculate log loss
 test_logloss = log_loss(y_test, y_pred_proba)
@@ -300,4 +300,235 @@ e(−0.0888) ≈0.915):
 
 On average, for any given text message, this model is assigning a 91.5% probability to the correct class.
 This shows that the model is well-calibrated and highly certain of its classifications.
+
+### Logistic Regression model
 """
+
+# Modeling with Logistic regression
+
+import numpy as np
+import scipy.sparse as sp
+from sklearn.linear_model import LogisticRegression
+
+lr_model = LogisticRegression(random_state=42, max_iter=1000, class_weight= 'balanced')
+
+lr_model.fit(X_train, y_train)
+
+y_pred_lr = lr_model.predict(X_test)
+
+print("First 10 predictions in LR:" , y_pred_lr[:10])
+
+# Calculating evaluation metrics
+
+accuracy_lr = accuracy_score(y_test, y_pred_lr)
+precision_lr = precision_score(y_test, y_pred_lr)
+recall_lr = recall_score(y_test, y_pred_lr)
+f1_lr = f1_score(y_test, y_pred_lr)
+
+print(f"Accuracy:  {accuracy_lr:.4f}")
+print(f"Precision: {precision_lr:.4f}")
+print(f"Recall:    {recall_lr:.4f}")
+print(f"F1-Score:  {f1:.4f}")
+
+print("\nClassification Report:")
+print(classification_report(y_test, y_pred_lr, target_names=['not_spam', 'spam']))
+
+# Confusion matrix
+
+cm_lr = confusion_matrix(y_test, y_pred_lr)
+
+plt.figure(figsize=(6, 4))
+sns.heatmap(cm_lr, annot=True, fmt='d', cmap='YlOrBr', xticklabels=['not_spam', 'spam'], yticklabels=['not_spam', 'spam'])
+
+plt.title('Logistic Regression: Confusion Matrix')
+plt.xlabel('Predicted Label')
+plt.ylabel('True Label')
+plt.show()
+
+# Calculating log loss
+
+y_pred_proba_lr = lr_model.predict_proba(X_test)
+
+# Calculate log loss
+test_logloss_lr = log_loss(y_test, y_pred_proba_lr)
+print(f"Test Log Loss: {test_logloss_lr:.4f}")
+
+# Saving the training model
+
+joblib.dump(lr_model, 'logistic_regression_spam_model.pkl')
+
+joblib.dump(tfidf, 'tfidf_vectorizer.pkl')
+
+"""### Multinomial Naive Bayes"""
+
+from sklearn.naive_bayes import MultinomialNB
+
+# Model with Multinomial Naive Bayes
+
+mnb_model = MultinomialNB(alpha=1.0, fit_prior=True)
+mnb_model.fit(X_train, y_train)
+
+y_pred_mnb = mnb_model.predict(X_test)
+
+print("First 10 predictions in MNB:" , y_pred_mnb[:10])
+
+# Evaluation metrics
+
+accuracy_mnb = accuracy_score(y_test, y_pred_mnb)
+precision_mnb = precision_score(y_test, y_pred_mnb)
+recall_mnb = recall_score(y_test, y_pred_mnb)
+f1_mnb = f1_score(y_test, y_pred_mnb)
+
+print(f"Accuracy:  {accuracy_mnb:.4f}")
+print(f"Precision: {precision_mnb:.4f}")
+print(f"Recall:    {recall_mnb:.4f}")
+print(f"F1-Score:  {f1_mnb:.4f}")
+
+print("\nClassification Report:")
+print(classification_report(y_test, y_pred_mnb, target_names=['not_spam', 'spam']))
+
+# Confusion matrix
+
+cm_mnb = confusion_matrix(y_test, y_pred_mnb)
+
+plt.figure(figsize=(6, 4))
+sns.heatmap(cm_mnb, annot=True, fmt='d', cmap='pink', xticklabels=['not_spam', 'spam'], yticklabels=['not_spam', 'spam'])
+
+plt.title('Multinomial Naive Bayes: Confusion Matrix')
+plt.xlabel('Predicted Label')
+plt.ylabel('True Label')
+plt.show()
+
+"""# Comparing 3 models"""
+
+# Putting the training data and labels same for all models
+
+X_text = df['processed_text'].fillna('')
+
+encoder = LabelEncoder()
+y = encoder.fit_transform(df['label'])
+
+print("Label mapping:", dict(enumerate(encoder.classes_)))
+
+X_train, X_test, y_train, y_test = train_test_split(X_tfidf, y, test_size=0.2, random_state=42, stratify=y)
+
+# Initialize models
+models = {
+    'Logistic Regression': LogisticRegression(
+        max_iter=1000,
+        class_weight='balanced',
+        random_state=42
+    ),
+
+    'Multinomial Naive Bayes': MultinomialNB(
+        alpha=1.0,
+        fit_prior=True
+    ),
+
+    'XGBoost': XGBClassifier(
+        scale_pos_weight=2,
+        random_state=42,
+        eval_metric='logloss'
+    )
+}
+
+# Train all models on the updated splits
+for name, model in models.items():
+    model.fit(X_train, y_train)
+    print(f"{name} training completed successfully!")
+
+from sklearn.metrics import (
+    accuracy_score,
+    precision_score,
+    recall_score,
+    f1_score,
+    log_loss
+)
+
+results = []
+predictions = {}
+
+for name, model in models.items():
+    # Predictions
+    y_pred = model.predict(X_test)
+
+    # Prediction probabilities
+    y_pred_proba = model.predict_proba(X_test)
+
+    predictions[name] = y_pred
+
+    # Evaluation metrics
+    results.append({
+        'Model': name,
+        'Accuracy': accuracy_score(y_test, y_pred),
+        'Precision': precision_score(
+            y_test, y_pred, pos_label=1, zero_division=0
+        ),
+        'Recall': recall_score(
+            y_test, y_pred, pos_label=1, zero_division=0
+        ),
+        'F1 Score': f1_score(
+            y_test, y_pred, pos_label=1, zero_division=0
+        ),
+        'Log Loss': log_loss(
+            y_test, y_pred_proba, labels=[0, 1]
+        )
+    })
+
+# Create comparison DataFrame
+comparison_df = pd.DataFrame(results)
+
+comparison_df.round(4)
+
+# Exclude Log Loss for this chart
+metrics = ['Accuracy', 'Precision', 'Recall', 'F1 Score']
+
+comparison_melted = comparison_df.melt(
+    id_vars='Model',
+    value_vars=metrics,
+    var_name='Metric',
+    value_name='Score'
+)
+
+plt.figure(figsize=(12, 6))
+
+sns.barplot(
+    data=comparison_melted,
+    x='Metric',
+    y='Score',
+    hue='Model'
+)
+
+plt.title('Model Performance Comparison')
+plt.ylim(0, 1.05)
+plt.ylabel('Performance Score')
+plt.xlabel('Evaluation Metrics')
+
+plt.legend(title='Machine Learning Models')
+plt.tight_layout()
+plt.show()
+
+# Comparing confusion matrices
+
+fig, axes = plt.subplots(1, 3, figsize=(16, 4))
+
+for ax, (name, y_pred) in zip(axes, predictions.items()):
+
+    cm = confusion_matrix(y_test, y_pred, labels=[0, 1])
+
+    sns.heatmap(
+        cm,
+        annot=True,
+        fmt='d',
+        cmap='Blues',
+        xticklabels=encoder.classes_,
+        yticklabels=encoder.classes_,
+        ax=ax
+    )
+
+    ax.set_title(name)
+    ax.set_xlabel('Predicted Label')
+    ax.set_ylabel('Actual Label')
+
+plt.tight_layout()
+plt.show()
